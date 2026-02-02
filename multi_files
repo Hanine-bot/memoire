@@ -1,0 +1,55 @@
+import streamlit as st
+import pandas as pd
+from langchain_experimental.agents import create_csv_agent
+from langchain_community.llms import Ollama
+import os
+
+st.title("نظام تحليل الملفات المتعددة")
+
+# تفعيل خيار الملفات المتعددة
+uploaded_files = st.file_uploader("ارفع ملفات CSV هنا", type="csv", accept_multiple_files=True)
+
+# دالة التحميل مع الكاش (مهمة جداً للأداء)
+@st.cache_resource
+def load_combined_agent(file_paths):
+    model = Ollama(model="llama3.2")
+    # نمرر قائمة المسارات للوكيل
+    return create_csv_agent(
+        model, 
+        file_paths, 
+        verbose=True, 
+        allow_dangerous_code=True,
+        handle_parsing_errors=True
+    )
+
+if uploaded_files:
+    saved_paths = []
+    
+    # حاوية لتنظيف الواجهة
+    status_placeholder = st.empty()
+    status_placeholder.info("جاري تجهيز الملفات...")
+
+    # حلقة تكرار لحفظ كل ملف على حدة (حل مشكلة getbuffer)
+    for i, uploaded_file in enumerate(uploaded_files):
+        file_path = f"temp_file_{i}.csv"
+        with open(file_path, "wb") as f:
+            f.write(uploaded_file.getbuffer())
+        saved_paths.append(file_path)
+
+    # إنشاء العميل للملفات المجمعة
+    agent = load_combined_agent(saved_paths)
+    status_placeholder.success(f"تم تحميل {len(uploaded_files)} ملفات بنجاح!")
+
+    user_question = st.text_input("اسأل سؤالاً عن البيانات المدمجة:")
+    
+    if user_question:
+        answer_placeholder = st.empty()
+        with answer_placeholder.container():
+            with st.spinner("جاري التحليل والمقارنة بين الملفات..."):
+                try:
+                    # نطلب من الموديل البحث في كل الجداول المتاحة
+                    response = agent.run(user_question)
+                    st.markdown("### الإجابة:")
+                    st.write(response)
+                except Exception as e:
+                    st.error(f"حدث خطأ أثناء التحليل: {e}")

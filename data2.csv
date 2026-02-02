@@ -1,0 +1,7 @@
+Patient_ID,Name,Age,Gender,Diagnosis,Last_Visit,Bill_Amount
+101,Ahmed Ali,45,Male,Diabetes,2023-11-10,150.50
+102,Sara Omar,29,Female,Hypertension,2024-01-05,200.00
+103,Mohamed Sami,60,Male,Arthritis,2023-12-15,350.75
+104,Laila Hassan,34,Female,Flu,2024-02-20,45.00
+105,Yassine Karim,52,Male,Diabetes,2024-01-25,120.00
+106,Fatima Nour,22,Female,Anemia,2023-10-30,85.20

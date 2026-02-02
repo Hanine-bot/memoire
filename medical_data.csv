@@ -1,0 +1,5 @@
+Patient_ID,Age,Glucose_Level,Blood_Pressure,Diagnosis
+1,45,120,80,Normal
+2,55,150,95,Diabetes
+3,30,110,75,Normal
+4,65,180,105,Diabetes
